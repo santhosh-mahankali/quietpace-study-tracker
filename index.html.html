@@ -1,0 +1,2346 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="warm-paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuietPace — Focus Reading Planner</title>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --heading-font: var(--font-sans);
+      --timer-font: var(--font-sans);
+
+      --bg: #FAF6F0;
+      --surface: #FFFDF9;
+      --surface-muted: #F1EAE0;
+      --border: #E6DDD0;
+      --text: #2C2825;
+      --text-muted: #70665C;
+      --accent: #8C6D46;
+      --accent-soft: #F2EAE0;
+      --accent-text: #FFFDF9;
+      --break: #5D7067;
+      --break-soft: #E9EFEA;
+      --done: #8C6D46;
+      --warn: #A46434;
+      --warn-soft: #F6ECE4;
+      --danger: #9E4747;
+      --shadow: 0 2px 14px rgba(44, 40, 37, 0.04);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --card-pad: 26px;
+    }
+
+    /* 1. Eye-Friendly Dark Mode */
+    [data-theme="slate-dark"] {
+      --heading-font: var(--font-sans);
+      --timer-font: var(--font-sans);
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --surface-muted: #263349;
+      --border: #334155;
+      --text: #E2E8F0;
+      --text-muted: #94A3B8;
+      --accent: #2DD4BF;
+      --accent-soft: rgba(45, 212, 191, 0.13);
+      --accent-text: #0F172A;
+      --break: #38BDF8;
+      --break-soft: rgba(56, 189, 248, 0.13);
+      --done: #2DD4BF;
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.12);
+      --danger: #F87171;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+      --card-pad: 24px;
+    }
+
+    /* 2. Warm Paper / Kindle Mode */
+    [data-theme="warm-paper"] {
+      --heading-font: var(--font-serif);
+      --timer-font: var(--font-sans);
+      --bg: #FAF6F0;
+      --surface: #FFFDF9;
+      --surface-muted: #F1EAE0;
+      --border: #E6DDD0;
+      --text: #2C2825;
+      --text-muted: #70665C;
+      --accent: #8C6D46;
+      --accent-soft: #F2EAE0;
+      --accent-text: #FFFDF9;
+      --break: #5D7067;
+      --break-soft: #E9EFEA;
+      --done: #8C6D46;
+      --warn: #A46434;
+      --warn-soft: #F6ECE4;
+      --danger: #9E4747;
+      --shadow: 0 2px 14px rgba(44, 40, 37, 0.04);
+      --card-pad: 28px;
+    }
+
+    /* 3. Forest Green Calm */
+    [data-theme="forest-calm"] {
+      --heading-font: var(--font-sans);
+      --timer-font: var(--font-sans);
+      --bg: #F4F7F4;
+      --surface: #FFFFFF;
+      --surface-muted: #E6EEE7;
+      --border: #D5E2D7;
+      --text: #1E3A2F;
+      --text-muted: #557063;
+      --accent: #3B7A57;
+      --accent-soft: #E6F0EA;
+      --accent-text: #FFFFFF;
+      --break: #3F6D78;
+      --break-soft: #E6EFF1;
+      --done: #3B7A57;
+      --warn: #9E6833;
+      --warn-soft: #F5EDE4;
+      --danger: #A14848;
+      --shadow: 0 2px 14px rgba(30, 58, 47, 0.05);
+      --card-pad: 24px;
+    }
+
+    /* 4. Ultra-Minimal Countdown Layout */
+    [data-theme="ultra-minimal"] {
+      --heading-font: var(--font-sans);
+      --timer-font: var(--font-mono);
+      --bg: #F9FAFB;
+      --surface: #FFFFFF;
+      --surface-muted: #F3F4F6;
+      --border: #E5E7EB;
+      --text: #111827;
+      --text-muted: #6B7280;
+      --accent: #111827;
+      --accent-soft: #F3F4F6;
+      --accent-text: #FFFFFF;
+      --break: #374151;
+      --break-soft: #F3F4F6;
+      --done: #111827;
+      --warn: #92400E;
+      --warn-soft: #FEF3C7;
+      --danger: #B91C1C;
+      --shadow: none;
+      --card-pad: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px 18px 72px;
+    }
+
+    [data-theme="warm-paper"] .container {
+      max-width: 700px;
+      padding: 32px 22px 84px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--heading-font);
+      font-weight: 600;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .theme-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .theme-pill:hover {
+      color: var(--text);
+    }
+
+    .theme-pill.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+      background: var(--surface);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--card-pad);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    [data-theme="warm-paper"] .card {
+      margin-bottom: 22px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Setup Form */
+    .setup-title {
+      font-family: var(--heading-font);
+      font-size: 1.38rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .setup-subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    /* Active Session Flow (allows reordering in Ultra-Minimal mode) */
+    .active-flow {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .progress-card { order: 1; }
+    .timer-card { order: 2; }
+    .checklist-card { order: 3; }
+
+    /* Ultra-Minimal Hierarchy Overrides */
+    [data-theme="ultra-minimal"] .timer-card {
+      order: 1;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 36px 12px 42px;
+    }
+
+    [data-theme="ultra-minimal"] .progress-card {
+      order: 2;
+      opacity: 0.86;
+      transition: opacity 0.2s ease;
+    }
+
+    [data-theme="ultra-minimal"] .checklist-card {
+      order: 3;
+      opacity: 0.86;
+      transition: opacity 0.2s ease;
+    }
+
+    [data-theme="ultra-minimal"] .progress-card:hover,
+    [data-theme="ultra-minimal"] .checklist-card:hover,
+    [data-theme="ultra-minimal"] .progress-card:focus-within,
+    [data-theme="ultra-minimal"] .checklist-card:focus-within {
+      opacity: 1;
+    }
+
+    /* Active Session Header & Progress */
+    .session-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .subject-name {
+      font-family: var(--heading-font);
+      font-size: 1.24rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .session-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .text-btn:hover {
+      color: var(--text);
+      background: var(--surface-muted);
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Timer Card + SVG Ring */
+    .timer-card {
+      text-align: center;
+      padding: 32px 24px;
+    }
+
+    .timer-card.break-mode {
+      border-color: var(--break);
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .break-mode .mode-pill {
+      background: var(--break-soft);
+      color: var(--break);
+    }
+
+    .sprint-target-banner {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .sprint-target-banner strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Ring Wrapper */
+    .ring-container {
+      position: relative;
+      width: 244px;
+      height: 244px;
+      margin: 0 auto 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: var(--surface-muted);
+      stroke-width: 6;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s linear, stroke 0.2s ease;
+    }
+
+    .break-mode .ring-progress {
+      stroke: var(--break);
+    }
+
+    .timer-display {
+      position: relative;
+      z-index: 1;
+      font-family: var(--timer-font);
+      font-size: clamp(3rem, 9vw, 3.6rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .timer-bar-wrap {
+      display: none;
+      max-width: 280px;
+      margin: 0 auto 26px;
+      height: 3px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.5s linear;
+    }
+
+    .break-mode .timer-bar-fill {
+      background: var(--break);
+    }
+
+    /* Ultra-minimal swaps the ring for an oversized centered monospace clock */
+    [data-theme="ultra-minimal"] .ring-container {
+      width: auto;
+      height: auto;
+      margin: 10px auto 20px;
+    }
+
+    [data-theme="ultra-minimal"] .timer-ring-svg {
+      display: none;
+    }
+
+    [data-theme="ultra-minimal"] .timer-display {
+      font-size: clamp(4.4rem, 15vw, 6.2rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+    }
+
+    [data-theme="ultra-minimal"] .timer-bar-wrap {
+      display: block;
+    }
+
+    .timer-controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-control {
+      padding: 11px 24px;
+      border-radius: 999px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-start {
+      background: var(--accent);
+      color: var(--accent-text);
+      min-width: 128px;
+    }
+
+    .break-mode .btn-start {
+      background: var(--break);
+    }
+
+    .btn-start:hover {
+      opacity: 0.92;
+    }
+
+    .btn-secondary {
+      background: var(--surface-muted);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    .btn-distraction {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-distraction:hover {
+      filter: brightness(0.96);
+    }
+
+    .btn-distraction:active {
+      transform: scale(0.97);
+    }
+
+    .timer-subaction {
+      margin-top: 16px;
+      min-height: 24px;
+    }
+
+    .shortcut-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* Post-sprint Quick Log Prompt */
+    .log-prompt {
+      padding: 8px 0;
+    }
+
+    .log-prompt h2 {
+      font-family: var(--heading-font);
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .log-prompt p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .tap-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tap-pill {
+      min-width: 68px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tap-pill:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tap-pill.is-target {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .tap-pill small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .custom-log-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .custom-log-row input {
+      width: 84px;
+      padding: 7px 10px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+
+    .custom-log-row button {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Completion State */
+    .complete-banner {
+      text-align: center;
+      padding: 14px 8px;
+    }
+
+    .complete-banner h2 {
+      font-family: var(--heading-font);
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .complete-banner p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin-bottom: 18px;
+    }
+
+    /* Checklist & Recalibration */
+    .checklist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .checklist-title {
+      font-family: var(--heading-font);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .baseline-badge {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .recalibrate-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .recal-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      margin-bottom: 0;
+    }
+
+    .recal-field input {
+      width: 68px;
+      padding: 5px 8px;
+      font-size: 0.85rem;
+      text-align: center;
+      background: var(--surface);
+    }
+
+    .recal-btn {
+      margin-left: auto;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .recal-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    @media (max-width: 540px) {
+      .recal-btn {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+    }
+
+    .check-item.is-done {
+      opacity: 0.68;
+      background: transparent;
+    }
+
+    .check-item.is-current {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .check-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .check-box {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      border: 1.5px solid var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.72rem;
+    }
+
+    .is-done .check-box {
+      background: var(--done);
+      border-color: var(--done);
+      color: var(--accent-text);
+    }
+
+    .is-current .check-box {
+      border-color: var(--accent);
+      border-width: 2px;
+    }
+
+    .check-label {
+      font-weight: 500;
+    }
+
+    .is-done .check-label {
+      text-decoration: line-through;
+    }
+
+    .check-right {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .is-current .check-right {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Subject Focus & Distraction Insights */
+    .insights-card {
+      margin-top: 2px;
+    }
+
+    [data-theme="ultra-minimal"] .insights-card {
+      opacity: 0.82;
+      transition: opacity 0.2s ease;
+    }
+
+    [data-theme="ultra-minimal"] .insights-card:hover {
+      opacity: 1;
+    }
+
+    .insights-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .insight-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .insight-subject {
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .insight-stats {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .insight-stats strong {
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    /* Utility & Data Actions */
+    .data-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
+    .util-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .util-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .footer-note button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.78rem;
+    }
+
+    .footer-note button:hover {
+      color: var(--danger);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 20, 17, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-header h3 {
+      font-family: var(--heading-font);
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .modal-body p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .file-label {
+      display: block;
+      text-align: center;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin: 0;
+      transition: border-color 0.15s ease;
+    }
+
+    .file-label:hover {
+      border-color: var(--accent);
+    }
+
+    .modal-status {
+      font-size: 0.82rem;
+      margin-top: 10px;
+      min-height: 18px;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .modal-status.is-error {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>QuietPace</span>
+      </div>
+      <div class="topbar-actions">
+        <div class="theme-switcher" role="group" aria-label="Study mode theme">
+          <button type="button" class="theme-pill" data-theme-choice="warm-paper">Warm Paper</button>
+          <button type="button" class="theme-pill" data-theme-choice="forest-calm">Forest</button>
+          <button type="button" class="theme-pill" data-theme-choice="ultra-minimal">Minimal</button>
+          <button type="button" class="theme-pill" data-theme-choice="slate-dark">Slate Dark</button>
+        </div>
+        <button id="soundToggle" class="icon-btn" type="button" title="Toggle completion chime">
+          Sound: On
+        </button>
+      </div>
+    </header>
+
+    <!-- Setup Form View -->
+    <section id="setupView" class="card">
+      <h1 class="setup-title">Start a calm study plan</h1>
+      <p class="setup-subtitle">
+        Break an overwhelming chapter into focused 25-minute checkpoints calibrated to your reading pace.
+      </p>
+
+      <form id="setupForm">
+        <div class="form-group">
+          <label for="subjectInput">What are you studying?</label>
+          <input
+            id="subjectInput"
+            type="text"
+            placeholder="e.g., Microeconomics — Chapter 6"
+            required
+            maxlength="90"
+          />
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="countInput">Pages or topics left</label>
+            <input
+              id="countInput"
+              type="number"
+              min="1"
+              max="2000"
+              step="1"
+              placeholder="e.g., 32"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Unit type</label>
+            <div class="segmented" role="group" aria-label="Unit type">
+              <button type="button" id="unitPagesBtn" class="active" data-unit="pages">Pages</button>
+              <button type="button" id="unitTopicsBtn" data-unit="topics">Topics</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="speedInput">Average completed per 25-minute sprint</label>
+          <input
+            id="speedInput"
+            type="number"
+            min="0.5"
+            max="200"
+            step="0.1"
+            required
+          />
+          <div id="speedHint" class="hint"></div>
+        </div>
+
+        <button type="submit" class="btn-primary">Create 25-Minute Sprint Plan</button>
+      </form>
+    </section>
+
+    <!-- Active Study View -->
+    <section id="activeView" class="active-flow hidden">
+      <!-- Progress Card -->
+      <div class="card progress-card">
+        <div class="session-header">
+          <div>
+            <h1 id="activeSubject" class="subject-name"></h1>
+            <div id="activeMeta" class="session-meta"></div>
+          </div>
+          <button id="newSubjectBtn" class="text-btn" type="button">Change subject</button>
+        </div>
+
+        <div class="progress-track">
+          <div id="overallProgressFill" class="progress-fill"></div>
+        </div>
+        <div class="progress-stats">
+          <span id="progressCountText"></span>
+          <span id="progressPctText"></span>
+        </div>
+      </div>
+
+      <!-- Distraction-Free Timer / Log Card -->
+      <div id="timerCard" class="card timer-card">
+        <!-- Standard Timer View -->
+        <div id="timerRunningUI">
+          <div id="modePill" class="mode-pill">Focus Sprint</div>
+          <div id="sprintTargetBanner" class="sprint-target-banner"></div>
+
+          <div class="ring-container">
+            <svg class="timer-ring-svg" viewBox="0 0 240 240" aria-hidden="true">
+              <circle class="ring-track" cx="120" cy="120" r="108"></circle>
+              <circle id="timerRingProgress" class="ring-progress" cx="120" cy="120" r="108"></circle>
+            </svg>
+            <div id="timerDisplay" class="timer-display">25:00</div>
+          </div>
+
+          <div class="timer-bar-wrap">
+            <div id="timerBarFill" class="timer-bar-fill"></div>
+          </div>
+
+          <div class="timer-controls">
+            <button id="startPauseBtn" class="btn-control btn-start" type="button">Start</button>
+            <button id="resetTimerBtn" class="btn-control btn-secondary" type="button">Reset</button>
+            <button id="lostFocusBtn" class="btn-control btn-distraction" type="button" title="Log a distraction without pausing the clock">
+              Lost Focus · 0
+            </button>
+          </div>
+
+          <div class="timer-subaction">
+            <button id="secondaryActionBtn" class="text-btn hidden" type="button"></button>
+          </div>
+          <div class="shortcut-hint">Spacebar starts or pauses</div>
+        </div>
+
+        <!-- One-Tap Post-Sprint Log Prompt -->
+        <div id="logPromptUI" class="log-prompt hidden">
+          <h2>Sprint complete</h2>
+          <p id="logPromptSubtitle">How many pages did you finish in that 25-minute block?</p>
+
+          <div id="tapPills" class="tap-pills"></div>
+
+          <div class="custom-log-row">
+            <input id="customLogInput" type="number" min="0" max="500" step="1" placeholder="Other" />
+            <button id="customLogBtn" type="button">Log</button>
+          </div>
+        </div>
+
+        <!-- Chapter Complete View -->
+        <div id="completeUI" class="complete-banner hidden">
+          <h2>All checkpoints completed</h2>
+          <p id="completeSummary"></p>
+          <div class="timer-controls">
+            <button id="startNextSubjectBtn" class="btn-control btn-start" type="button">
+              Study Next Subject
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Checklist Card -->
+      <div class="card checklist-card">
+        <div class="checklist-header">
+          <div class="checklist-title">25-Minute Sprint Checklist</div>
+          <div id="baselineBadge" class="baseline-badge"></div>
+        </div>
+
+        <!-- Recalibrate Remaining Sprints -->
+        <div class="recalibrate-bar">
+          <label class="recal-field" for="recalRemainingInput">
+            <span>Left:</span>
+            <input id="recalRemainingInput" type="number" min="0" max="2000" step="1" />
+          </label>
+          <label class="recal-field" for="recalSpeedInput">
+            <span>Pace / 25m:</span>
+            <input id="recalSpeedInput" type="number" min="0.5" max="200" step="0.1" />
+          </label>
+          <button id="recalculateBtn" class="recal-btn" type="button">
+            Recalculate Remaining Sprints
+          </button>
+        </div>
+
+        <ul id="checklistEl" class="checklist"></ul>
+      </div>
+    </section>
+
+    <!-- Subject Concentration Breakdown -->
+    <section id="insightsCard" class="card insights-card hidden">
+      <div class="checklist-header">
+        <div class="checklist-title">Concentration by Subject</div>
+        <span class="baseline-badge">Higher distractions/sprint = harder focus</span>
+      </div>
+      <ul id="insightsList" class="insights-list"></ul>
+    </section>
+
+    <!-- Data & Backup Controls -->
+    <div class="data-bar">
+      <button id="copyLogBtn" class="util-btn" type="button">Copy Study Log (0)</button>
+      <button id="backupModalBtn" class="util-btn" type="button">Export / Import Data</button>
+    </div>
+
+    <footer class="footer-note">
+      <span>Saved locally in your browser</span>
+      <button id="resetSpeedBtn" type="button">Reset saved reading speed</button>
+    </footer>
+  </div>
+
+  <!-- Export / Import Backup Modal -->
+  <div id="backupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="backupModalTitle">Backup Local Data</h3>
+        <button id="closeBackupModal" class="text-btn" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          Download your saved subjects, sprint log, and reading speeds as a JSON file, or restore a previous backup before clearing your browser cache.
+        </p>
+        <div class="modal-actions">
+          <button id="exportJsonBtn" class="btn-primary" type="button">Download JSON Backup</button>
+          <label class="file-label" for="importJsonInput">
+            Choose JSON Backup File to Restore
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <div id="backupStatus" class="modal-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'quietpace_study_v1';
+      const FOCUS_MS = 25 * 60 * 1000;
+      const BREAK_MS = 5 * 60 * 1000;
+      const MAX_HISTORY = 6;
+      const DEFAULT_SPEEDS = { pages: 5, topics: 2 };
+      const VALID_THEMES = ['warm-paper', 'forest-calm', 'ultra-minimal', 'slate-dark'];
+      const RING_RADIUS = 108;
+      const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+      let state = loadState();
+      let selectedUnit = 'pages';
+      let tickInterval = null;
+
+      // DOM elements
+      const setupView = document.getElementById('setupView');
+      const activeView = document.getElementById('activeView');
+      const setupForm = document.getElementById('setupForm');
+      const subjectInput = document.getElementById('subjectInput');
+      const countInput = document.getElementById('countInput');
+      const speedInput = document.getElementById('speedInput');
+      const speedHint = document.getElementById('speedHint');
+      const unitPagesBtn = document.getElementById('unitPagesBtn');
+      const unitTopicsBtn = document.getElementById('unitTopicsBtn');
+
+      const activeSubject = document.getElementById('activeSubject');
+      const activeMeta = document.getElementById('activeMeta');
+      const newSubjectBtn = document.getElementById('newSubjectBtn');
+      const overallProgressFill = document.getElementById('overallProgressFill');
+      const progressCountText = document.getElementById('progressCountText');
+      const progressPctText = document.getElementById('progressPctText');
+
+      const timerCard = document.getElementById('timerCard');
+      const timerRunningUI = document.getElementById('timerRunningUI');
+      const logPromptUI = document.getElementById('logPromptUI');
+      const completeUI = document.getElementById('completeUI');
+      const modePill = document.getElementById('modePill');
+      const sprintTargetBanner = document.getElementById('sprintTargetBanner');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerRingProgress = document.getElementById('timerRingProgress');
+      const timerBarFill = document.getElementById('timerBarFill');
+      const startPauseBtn = document.getElementById('startPauseBtn');
+      const resetTimerBtn = document.getElementById('resetTimerBtn');
+      const lostFocusBtn = document.getElementById('lostFocusBtn');
+      const secondaryActionBtn = document.getElementById('secondaryActionBtn');
+
+      const logPromptSubtitle = document.getElementById('logPromptSubtitle');
+      const tapPills = document.getElementById('tapPills');
+      const customLogInput = document.getElementById('customLogInput');
+      const customLogBtn = document.getElementById('customLogBtn');
+      const completeSummary = document.getElementById('completeSummary');
+      const startNextSubjectBtn = document.getElementById('startNextSubjectBtn');
+
+      const baselineBadge = document.getElementById('baselineBadge');
+      const recalRemainingInput = document.getElementById('recalRemainingInput');
+      const recalSpeedInput = document.getElementById('recalSpeedInput');
+      const recalculateBtn = document.getElementById('recalculateBtn');
+      const checklistEl = document.getElementById('checklistEl');
+
+      const insightsCard = document.getElementById('insightsCard');
+      const insightsList = document.getElementById('insightsList');
+      const copyLogBtn = document.getElementById('copyLogBtn');
+      const backupModalBtn = document.getElementById('backupModalBtn');
+      const backupModal = document.getElementById('backupModal');
+      const closeBackupModal = document.getElementById('closeBackupModal');
+      const exportJsonBtn = document.getElementById('exportJsonBtn');
+      const importJsonInput = document.getElementById('importJsonInput');
+      const backupStatus = document.getElementById('backupStatus');
+
+      const themePills = document.querySelectorAll('.theme-pill');
+      const soundToggle = document.getElementById('soundToggle');
+      const resetSpeedBtn = document.getElementById('resetSpeedBtn');
+
+      // Initialize SVG ring stroke geometry
+      timerRingProgress.style.strokeDasharray = String(RING_CIRCUMFERENCE);
+
+      function normalizeTheme(theme) {
+        if (VALID_THEMES.includes(theme)) return theme;
+        if (theme === 'dark') return 'slate-dark';
+        return 'warm-paper';
+      }
+
+      function defaultState() {
+        return {
+          theme: 'warm-paper',
+          soundEnabled: true,
+          speedHistory: {
+            pages: [],
+            topics: []
+          },
+          studyLog: [],
+          activeSession: null,
+          timer: {
+            mode: 'focus',
+            status: 'idle',
+            remainingMs: FOCUS_MS,
+            endTime: null,
+            currentDistractions: 0
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultState(),
+            ...parsed,
+            theme: normalizeTheme(parsed?.theme),
+            speedHistory: {
+              pages: Array.isArray(parsed?.speedHistory?.pages) ? parsed.speedHistory.pages : [],
+              topics: Array.isArray(parsed?.speedHistory?.topics) ? parsed.speedHistory.topics : []
+            },
+            studyLog: Array.isArray(parsed?.studyLog) ? parsed.studyLog : [],
+            timer: {
+              ...defaultState().timer,
+              ...(parsed?.timer || {}),
+              currentDistractions: Number(parsed?.timer?.currentDistractions) || 0
+            }
+          };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors cleanly
+        }
+      }
+
+      function getRollingAverage(unit) {
+        const list = state.speedHistory[unit] || [];
+        if (list.length === 0) return null;
+        const sum = list.reduce((a, b) => a + b, 0);
+        return sum / list.length;
+      }
+
+      function getEffectiveSpeed(session) {
+        if (typeof session.overrideSpeed === 'number' && session.overrideSpeed > 0) {
+          return Math.max(0.5, session.overrideSpeed);
+        }
+        const rolling = getRollingAverage(session.unit);
+        const speed = rolling !== null ? rolling : session.initialBaseline;
+        return Math.max(0.5, speed);
+      }
+
+      function unitLabel(count, unit) {
+        if (unit === 'pages') return count === 1 ? 'page' : 'pages';
+        return count === 1 ? 'topic' : 'topics';
+      }
+
+      function formatTime(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function formatLocalDateTime(isoStr) {
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return isoStr;
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      // Synthesized gentle chime via Web Audio API (offline, zero external files)
+      function playChime() {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          const notes = state.timer.mode === 'focus' ? [523.25, 659.25] : [440, 554.37];
+
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.16 + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.16 + 1.1);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.16);
+            osc.stop(now + idx * 0.16 + 1.15);
+          });
+        } catch {
+          // Ignore audio context blocks
+        }
+      }
+
+      function getSessionBreakdown(session) {
+        const completedTotal = session.sprints.reduce((sum, s) => sum + s.actual, 0);
+        const remaining = Math.max(0, session.totalTarget - completedTotal);
+        const speed = getEffectiveSpeed(session);
+        const step = speed >= 2 ? Math.max(1, Math.round(speed)) : Number(speed.toFixed(1));
+
+        const items = [];
+        let cursor = 0;
+
+        session.sprints.forEach((sp, i) => {
+          const start = cursor + 1;
+          const end = cursor + sp.actual;
+          cursor = end;
+          items.push({
+            number: i + 1,
+            status: 'done',
+            target: sp.target,
+            actual: sp.actual,
+            distractions: Number(sp.distractions) || 0,
+            rangeText: sp.actual > 0 ? `${start}–${end}` : '0'
+          });
+        });
+
+        let left = remaining;
+        let idx = session.sprints.length;
+        while (left > 0.001) {
+          idx += 1;
+          const chunk = Math.min(left, step);
+          const cleanChunk = Number.isInteger(chunk) ? chunk : Number(chunk.toFixed(1));
+          const start = Math.round(cursor + 1);
+          const end = Math.round(cursor + cleanChunk);
+          cursor += cleanChunk;
+          left = Number((left - cleanChunk).toFixed(2));
+
+          items.push({
+            number: idx,
+            status: idx === session.sprints.length + 1 ? 'current' : 'upcoming',
+            target: cleanChunk,
+            actual: null,
+            distractions: 0,
+            rangeText: cleanChunk >= 1 ? `${start}–${end}` : `${cleanChunk}`
+          });
+        }
+
+        const nextSprint = items.find((item) => item.status === 'current') || null;
+        const remainingSprintsCount = items.filter((item) => item.status !== 'done').length;
+
+        return {
+          completedTotal,
+          remaining,
+          speed,
+          items,
+          nextSprint,
+          remainingSprintsCount
+        };
+      }
+
+      function applyPreferences() {
+        const theme = normalizeTheme(state.theme);
+        document.documentElement.setAttribute('data-theme', theme);
+        themePills.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.themeChoice === theme);
+        });
+        soundToggle.textContent = state.soundEnabled ? 'Sound: On' : 'Sound: Off';
+      }
+
+      function populateSetupSpeed() {
+        const rolling = getRollingAverage(selectedUnit);
+        if (rolling !== null) {
+          const rounded = Number(rolling.toFixed(1));
+          speedInput.value = rounded;
+          const n = state.speedHistory[selectedUnit].length;
+          speedHint.textContent = `Pre-filled from your saved rolling average (${rounded} ${unitLabel(rounded, selectedUnit)} / 25m across ${n} sprint${n === 1 ? '' : 's'}).`;
+        } else {
+          speedInput.value = DEFAULT_SPEEDS[selectedUnit];
+          speedHint.textContent = `No saved ${selectedUnit} history yet — your average will auto-adjust after each sprint.`;
+        }
+      }
+
+      function syncTimerWithClock() {
+        if (state.timer.status !== 'running' || !state.timer.endTime) return;
+        const remaining = state.timer.endTime - Date.now();
+        if (remaining <= 0) {
+          onTimerComplete();
+        } else {
+          state.timer.remainingMs = remaining;
+        }
+      }
+
+      function startTicking() {
+        stopTicking();
+        tickInterval = setInterval(() => {
+          if (state.timer.status !== 'running') {
+            stopTicking();
+            return;
+          }
+          const remaining = state.timer.endTime - Date.now();
+          if (remaining <= 0) {
+            onTimerComplete();
+          } else {
+            state.timer.remainingMs = remaining;
+            renderTimerOnly();
+          }
+        }, 250);
+      }
+
+      function stopTicking() {
+        if (tickInterval) {
+          clearInterval(tickInterval);
+          tickInterval = null;
+        }
+      }
+
+      function onTimerComplete() {
+        stopTicking();
+        playChime();
+
+        if (state.timer.mode === 'focus') {
+          state.timer.status = 'awaiting_log';
+          state.timer.remainingMs = 0;
+          state.timer.endTime = null;
+        } else {
+          state.timer.mode = 'focus';
+          state.timer.status = 'idle';
+          state.timer.remainingMs = FOCUS_MS;
+          state.timer.endTime = null;
+          state.timer.currentDistractions = 0;
+        }
+        saveState();
+        render();
+      }
+
+      function startTimer() {
+        if (!state.activeSession) return;
+        if (state.timer.status === 'awaiting_log') return;
+        const duration = state.timer.remainingMs > 0
+          ? state.timer.remainingMs
+          : (state.timer.mode === 'focus' ? FOCUS_MS : BREAK_MS);
+
+        state.timer.status = 'running';
+        state.timer.endTime = Date.now() + duration;
+        saveState();
+        startTicking();
+        render();
+      }
+
+      function pauseTimer() {
+        if (state.timer.status !== 'running') return;
+        state.timer.remainingMs = Math.max(0, state.timer.endTime - Date.now());
+        state.timer.status = 'paused';
+        state.timer.endTime = null;
+        stopTicking();
+        saveState();
+        render();
+      }
+
+      function resetTimer() {
+        stopTicking();
+        state.timer.status = 'idle';
+        state.timer.endTime = null;
+        state.timer.remainingMs = state.timer.mode === 'focus' ? FOCUS_MS : BREAK_MS;
+        if (state.timer.mode === 'focus') {
+          state.timer.currentDistractions = 0;
+        }
+        saveState();
+        render();
+      }
+
+      function logSprintResult(actualAmount) {
+        const session = state.activeSession;
+        if (!session) return;
+
+        const cleanActual = Math.max(0, Number(actualAmount) || 0);
+        const breakdown = getSessionBreakdown(session);
+        const target = breakdown.nextSprint ? breakdown.nextSprint.target : 0;
+        const distractions = Number(state.timer.currentDistractions) || 0;
+
+        session.overrideSpeed = null;
+
+        session.sprints.push({
+          id: Date.now(),
+          target,
+          actual: cleanActual,
+          distractions,
+          completedAt: Date.now()
+        });
+
+        const hist = state.speedHistory[session.unit];
+        hist.push(cleanActual);
+        if (hist.length > MAX_HISTORY) {
+          hist.splice(0, hist.length - MAX_HISTORY);
+        }
+
+        const updatedSpeed = getRollingAverage(session.unit) ?? cleanActual;
+
+        state.studyLog.push({
+          id: Date.now(),
+          subject: session.subject,
+          date: new Date().toISOString(),
+          unit: session.unit,
+          target,
+          actual: cleanActual,
+          updatedSpeed: Number(updatedSpeed.toFixed(2)),
+          distractions
+        });
+
+        state.timer.currentDistractions = 0;
+
+        const updatedBreakdown = getSessionBreakdown(session);
+        if (updatedBreakdown.remaining <= 0) {
+          state.timer.mode = 'focus';
+          state.timer.status = 'idle';
+          state.timer.remainingMs = FOCUS_MS;
+          state.timer.endTime = null;
+        } else {
+          state.timer.mode = 'break';
+          state.timer.status = 'running';
+          state.timer.remainingMs = BREAK_MS;
+          state.timer.endTime = Date.now() + BREAK_MS;
+          startTicking();
+        }
+
+        customLogInput.value = '';
+        saveState();
+        render();
+      }
+
+      function renderTimerOnly() {
+        const totalMs = state.timer.mode === 'focus' ? FOCUS_MS : BREAK_MS;
+        const formatted = formatTime(state.timer.remainingMs);
+        timerDisplay.textContent = formatted;
+
+        const fraction = Math.max(0, Math.min(1, state.timer.remainingMs / totalMs));
+        timerBarFill.style.width = (fraction * 100) + '%';
+        timerRingProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - fraction));
+
+        if (state.activeSession && state.timer.status === 'running') {
+          const prefix = state.timer.mode === 'focus' ? 'Focus' : 'Break';
+          document.title = `${formatted} • ${prefix} — QuietPace`;
+        } else if (state.timer.status === 'awaiting_log') {
+          document.title = `Log sprint — QuietPace`;
+        } else {
+          document.title = `QuietPace — Focus Reading Planner`;
+        }
+      }
+
+      function renderTapPills(target, unit) {
+        const base = Math.max(1, Math.round(target));
+        let choices;
+        if (base <= 2) {
+          choices = [0, 1, 2, 3, 4];
+        } else {
+          choices = [base - 2, base - 1, base, base + 1, base + 2];
+        }
+
+        tapPills.innerHTML = '';
+        choices.forEach((val) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isTarget = val === base;
+          btn.className = 'tap-pill' + (isTarget ? ' is-target' : '');
+          btn.innerHTML = `${val}<small>${isTarget ? 'Target' : unitLabel(val, unit)}</small>`;
+          btn.addEventListener('click', () => logSprintResult(val));
+          tapPills.appendChild(btn);
+        });
+      }
+
+      function renderInsights() {
+        if (!state.studyLog || state.studyLog.length === 0) {
+          insightsCard.classList.add('hidden');
+          return;
+        }
+
+        insightsCard.classList.remove('hidden');
+        const bySubject = new Map();
+
+        state.studyLog.forEach((entry) => {
+          const key = entry.subject;
+          if (!bySubject.has(key)) {
+            bySubject.set(key, {
+              subject: key,
+              sprints: 0,
+              distractions: 0,
+              amount: 0,
+              unit: entry.unit || 'pages'
+            });
+          }
+          const rec = bySubject.get(key);
+          rec.sprints += 1;
+          rec.distractions += Number(entry.distractions) || 0;
+          rec.amount += Number(entry.actual) || 0;
+        });
+
+        const rows = Array.from(bySubject.values()).sort((a, b) => {
+          const avgA = a.distractions / a.sprints;
+          const avgB = b.distractions / b.sprints;
+          return avgB - avgA || b.sprints - a.sprints;
+        });
+
+        insightsList.innerHTML = '';
+        rows.forEach((r) => {
+          const avgDist = (r.distractions / r.sprints).toFixed(1);
+          const li = document.createElement('li');
+          li.className = 'insight-row';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'insight-subject';
+          nameSpan.textContent = r.subject;
+
+          const statsSpan = document.createElement('span');
+          statsSpan.className = 'insight-stats';
+          statsSpan.innerHTML = `${r.sprints} sprint${r.sprints === 1 ? '' : 's'} • ${r.amount} ${unitLabel(r.amount, r.unit)} • <strong>${avgDist}/sprint</strong> lost focus`;
+
+          li.appendChild(nameSpan);
+          li.appendChild(statsSpan);
+          insightsList.appendChild(li);
+        });
+      }
+
+      function render() {
+        applyPreferences();
+        copyLogBtn.textContent = `Copy Study Log (${state.studyLog.length})`;
+        renderInsights();
+
+        if (!state.activeSession) {
+          setupView.classList.remove('hidden');
+          activeView.classList.add('hidden');
+          document.title = 'QuietPace — Focus Reading Planner';
+          populateSetupSpeed();
+          return;
+        }
+
+        setupView.classList.add('hidden');
+        activeView.classList.remove('hidden');
+
+        const session = state.activeSession;
+        const data = getSessionBreakdown(session);
+
+        activeSubject.textContent = session.subject;
+        const estMinutes = data.remainingSprintsCount * 25;
+        const hrs = Math.floor(estMinutes / 60);
+        const mins = estMinutes % 60;
+        const timeStr = estMinutes === 0
+          ? 'Complete'
+          : (hrs > 0 ? `~${hrs}h ${mins}m focus left` : `~${mins}m focus left`);
+        activeMeta.textContent = `${data.remaining} ${unitLabel(data.remaining, session.unit)} remaining • ${data.remainingSprintsCount} sprint${data.remainingSprintsCount === 1 ? '' : 's'} left (${timeStr})`;
+
+        const pct = session.totalTarget > 0
+          ? Math.min(100, Math.round((data.completedTotal / session.totalTarget) * 100))
+          : 100;
+        overallProgressFill.style.width = pct + '%';
+        progressCountText.textContent = `${data.completedTotal} of ${session.totalTarget} ${unitLabel(session.totalTarget, session.unit)} completed`;
+        progressPctText.textContent = `${pct}%`;
+
+        const isBreak = state.timer.mode === 'break';
+        timerCard.classList.toggle('break-mode', isBreak);
+
+        if (data.remaining <= 0 && state.timer.status !== 'awaiting_log') {
+          timerRunningUI.classList.add('hidden');
+          logPromptUI.classList.add('hidden');
+          completeUI.classList.remove('hidden');
+
+          const totalSprints = session.sprints.length;
+          const totalFocusMins = totalSprints * 25;
+          completeSummary.textContent = `You finished ${session.totalTarget} ${unitLabel(session.totalTarget, session.unit)} across ${totalSprints} sprint${totalSprints === 1 ? '' : 's'} (${totalFocusMins} focus minutes). Your rolling speed is ${Number(data.speed.toFixed(1))} ${unitLabel(data.speed, session.unit)}/sprint.`;
+        } else if (state.timer.status === 'awaiting_log') {
+          timerRunningUI.classList.add('hidden');
+          logPromptUI.classList.remove('hidden');
+          completeUI.classList.add('hidden');
+
+          const targetAmt = data.nextSprint ? data.nextSprint.target : Math.round(data.speed);
+          const distNote = state.timer.currentDistractions > 0
+            ? ` (${state.timer.currentDistractions} distraction${state.timer.currentDistractions === 1 ? '' : 's'} noted)`
+            : '';
+          logPromptSubtitle.textContent = `How many ${session.unit} did you finish in that 25-minute block?${distNote}`;
+          renderTapPills(targetAmt, session.unit);
+        } else {
+          timerRunningUI.classList.remove('hidden');
+          logPromptUI.classList.add('hidden');
+          completeUI.classList.add('hidden');
+
+          if (isBreak) {
+            modePill.textContent = '5-Minute Break';
+            sprintTargetBanner.innerHTML = 'Rest your eyes and stretch. Next sprint starts after your break.';
+            lostFocusBtn.classList.add('hidden');
+          } else {
+            modePill.textContent = 'Focus Sprint';
+            lostFocusBtn.classList.remove('hidden');
+            lostFocusBtn.textContent = `Lost Focus · ${state.timer.currentDistractions || 0}`;
+            if (data.nextSprint) {
+              sprintTargetBanner.innerHTML = `Sprint ${data.nextSprint.number} target: <strong>${data.nextSprint.target} ${unitLabel(data.nextSprint.target, session.unit)}</strong> (${data.nextSprint.rangeText})`;
+            } else {
+              sprintTargetBanner.textContent = '';
+            }
+          }
+
+          startPauseBtn.textContent = state.timer.status === 'running'
+            ? 'Pause'
+            : (state.timer.status === 'paused' ? 'Resume' : 'Start');
+
+          if (isBreak) {
+            secondaryActionBtn.classList.remove('hidden');
+            secondaryActionBtn.textContent = 'Skip break & return to sprint';
+          } else if (state.timer.status === 'running' || state.timer.status === 'paused') {
+            secondaryActionBtn.classList.remove('hidden');
+            secondaryActionBtn.textContent = 'Finish & log sprint early';
+          } else {
+            secondaryActionBtn.classList.add('hidden');
+          }
+        }
+
+        renderTimerOnly();
+
+        const rolling = getRollingAverage(session.unit);
+        const histCount = (state.speedHistory[session.unit] || []).length;
+        if (typeof session.overrideSpeed === 'number') {
+          baselineBadge.textContent = `Recalibrated pace: ${Number(session.overrideSpeed.toFixed(1))} ${unitLabel(session.overrideSpeed, session.unit)} / 25m`;
+        } else if (rolling !== null) {
+          baselineBadge.textContent = `Rolling speed: ${Number(rolling.toFixed(1))} ${unitLabel(rolling, session.unit)} / 25m (${histCount} sprint${histCount === 1 ? '' : 's'})`;
+        } else {
+          baselineBadge.textContent = `Baseline: ${session.initialBaseline} ${unitLabel(session.initialBaseline, session.unit)} / 25m`;
+        }
+
+        if (document.activeElement !== recalRemainingInput) {
+          recalRemainingInput.value = data.remaining;
+        }
+        if (document.activeElement !== recalSpeedInput) {
+          recalSpeedInput.value = Number(data.speed.toFixed(1));
+        }
+
+        checklistEl.innerHTML = '';
+        data.items.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'check-item ' + (
+            item.status === 'done'
+              ? 'is-done'
+              : (item.status === 'current' ? 'is-current' : '')
+          );
+
+          const left = document.createElement('div');
+          left.className = 'check-left';
+
+          const box = document.createElement('span');
+          box.className = 'check-box';
+          box.textContent = item.status === 'done' ? '✓' : '';
+
+          const label = document.createElement('span');
+          label.className = 'check-label';
+          if (item.status === 'done') {
+            const distText = item.distractions > 0 ? ` • ${item.distractions} lost focus` : '';
+            label.textContent = `Sprint ${item.number}: ${item.actual} ${unitLabel(item.actual, session.unit)}${distText}`;
+          } else {
+            label.textContent = `Sprint ${item.number}: ${item.target} ${unitLabel(item.target, session.unit)}`;
+          }
+
+          left.appendChild(box);
+          left.appendChild(label);
+
+          const right = document.createElement('span');
+          right.className = 'check-right';
+          if (item.status === 'done') {
+            right.textContent = item.actual > 0 ? `#${item.rangeText} • Done` : 'Done';
+          } else if (item.status === 'current') {
+            right.textContent = `#${item.rangeText} • Up next`;
+          } else {
+            right.textContent = `#${item.rangeText} • 25m`;
+          }
+
+          li.appendChild(left);
+          li.appendChild(right);
+          checklistEl.appendChild(li);
+        });
+      }
+
+      async function copyStudyLog() {
+        if (!state.studyLog.length) {
+          copyLogBtn.textContent = 'No completed sprints yet';
+          setTimeout(() => {
+            copyLogBtn.textContent = `Copy Study Log (${state.studyLog.length})`;
+          }, 1600);
+          return;
+        }
+
+        const header = ['Subject', 'Date', 'Target', 'Actual', 'Updated Reading Speed', 'Unit', 'Distractions'].join('\t');
+        const lines = state.studyLog.map((entry) => {
+          const cleanSubject = String(entry.subject || '').replace(/[\t\r\n]+/g, ' ');
+          return [
+            cleanSubject,
+            formatLocalDateTime(entry.date),
+            entry.target,
+            entry.actual,
+            entry.updatedSpeed,
+            entry.unit || 'pages',
+            Number(entry.distractions) || 0
+          ].join('\t');
+        });
+        const tsv = [header, ...lines].join('\n');
+
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(tsv);
+            copied = true;
+          }
+        } catch {
+          copied = false;
+        }
+
+        if (!copied) {
+          const ta = document.createElement('textarea');
+          ta.value = tsv;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            copied = document.execCommand('copy');
+          } catch {
+            copied = false;
+          }
+          document.body.removeChild(ta);
+        }
+
+        copyLogBtn.textContent = copied ? 'Copied to clipboard!' : 'Copy failed';
+        setTimeout(() => {
+          copyLogBtn.textContent = `Copy Study Log (${state.studyLog.length})`;
+        }, 1800);
+      }
+
+      function openBackupModal() {
+        backupStatus.textContent = '';
+        backupStatus.classList.remove('is-error');
+        backupModal.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        backupModal.classList.add('hidden');
+      }
+
+      function exportJsonBackup() {
+        const payload = {
+          app: 'QuietPace',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data: {
+            theme: state.theme,
+            soundEnabled: state.soundEnabled,
+            speedHistory: state.speedHistory,
+            studyLog: state.studyLog,
+            activeSession: state.activeSession
+          }
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateTag = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `quietpace-backup-${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        backupStatus.classList.remove('is-error');
+        backupStatus.textContent = 'Backup downloaded.';
+      }
+
+      function importJsonBackup(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const src = parsed && parsed.data ? parsed.data : parsed;
+
+            if (!src || typeof src !== 'object' || (!src.speedHistory && !src.studyLog && !src.activeSession)) {
+              throw new Error('Invalid backup format');
+            }
+
+            stopTicking();
+            state = {
+              ...defaultState(),
+              theme: normalizeTheme(src.theme),
+              soundEnabled: typeof src.soundEnabled === 'boolean' ? src.soundEnabled : true,
+              speedHistory: {
+                pages: Array.isArray(src?.speedHistory?.pages) ? src.speedHistory.pages.map(Number).filter(n => !Number.isNaN(n)) : [],
+                topics: Array.isArray(src?.speedHistory?.topics) ? src.speedHistory.topics.map(Number).filter(n => !Number.isNaN(n)) : []
+              },
+              studyLog: Array.isArray(src.studyLog) ? src.studyLog : [],
+              activeSession: src.activeSession && typeof src.activeSession === 'object' ? src.activeSession : null,
+              timer: defaultState().timer
+            };
+
+            saveState();
+            render();
+            backupStatus.classList.remove('is-error');
+            backupStatus.textContent = `Restored ${state.studyLog.length} logged sprint${state.studyLog.length === 1 ? '' : 's'} and saved speeds.`;
+          } catch {
+            backupStatus.classList.add('is-error');
+            backupStatus.textContent = 'Could not restore: invalid QuietPace JSON file.';
+          } finally {
+            importJsonInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // Event Listeners
+      themePills.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.theme = normalizeTheme(btn.dataset.themeChoice);
+          saveState();
+          applyPreferences();
+        });
+      });
+
+      unitPagesBtn.addEventListener('click', () => {
+        selectedUnit = 'pages';
+        unitPagesBtn.classList.add('active');
+        unitTopicsBtn.classList.remove('active');
+        populateSetupSpeed();
+      });
+
+      unitTopicsBtn.addEventListener('click', () => {
+        selectedUnit = 'topics';
+        unitTopicsBtn.classList.add('active');
+        unitPagesBtn.classList.remove('active');
+        populateSetupSpeed();
+      });
+
+      setupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const subject = subjectInput.value.trim();
+        const total = parseInt(countInput.value, 10);
+        const speed = parseFloat(speedInput.value);
+
+        if (!subject || !(total > 0) || !(speed > 0)) return;
+
+        state.activeSession = {
+          subject,
+          unit: selectedUnit,
+          totalTarget: total,
+          initialBaseline: speed,
+          overrideSpeed: null,
+          sprints: []
+        };
+        state.timer = {
+          mode: 'focus',
+          status: 'idle',
+          remainingMs: FOCUS_MS,
+          endTime: null,
+          currentDistractions: 0
+        };
+        saveState();
+        render();
+      });
+
+      startPauseBtn.addEventListener('click', () => {
+        if (state.timer.status === 'running') {
+          pauseTimer();
+        } else {
+          startTimer();
+        }
+      });
+
+      resetTimerBtn.addEventListener('click', resetTimer);
+
+      lostFocusBtn.addEventListener('click', () => {
+        if (state.timer.mode !== 'focus' || state.timer.status === 'awaiting_log') return;
+        state.timer.currentDistractions = (Number(state.timer.currentDistractions) || 0) + 1;
+        lostFocusBtn.textContent = `Lost Focus · ${state.timer.currentDistractions}`;
+        saveState();
+      });
+
+      secondaryActionBtn.addEventListener('click', () => {
+        stopTicking();
+        if (state.timer.mode === 'break') {
+          state.timer.mode = 'focus';
+          state.timer.status = 'idle';
+          state.timer.remainingMs = FOCUS_MS;
+          state.timer.endTime = null;
+          state.timer.currentDistractions = 0;
+        } else {
+          state.timer.status = 'awaiting_log';
+          state.timer.remainingMs = 0;
+          state.timer.endTime = null;
+        }
+        saveState();
+        render();
+      });
+
+      recalculateBtn.addEventListener('click', () => {
+        const session = state.activeSession;
+        if (!session) return;
+
+        const completedTotal = session.sprints.reduce((sum, s) => sum + s.actual, 0);
+        const parsedRemaining = parseFloat(recalRemainingInput.value);
+        const parsedSpeed = parseFloat(recalSpeedInput.value);
+
+        const newRemaining = Number.isNaN(parsedRemaining)
+          ? Math.max(0, session.totalTarget - completedTotal)
+          : Math.max(0, Math.round(parsedRemaining));
+        const newSpeed = Number.isNaN(parsedSpeed) || parsedSpeed < 0.5
+          ? getEffectiveSpeed(session)
+          : parsedSpeed;
+
+        session.totalTarget = completedTotal + newRemaining;
+        session.overrideSpeed = newSpeed;
+
+        saveState();
+        render();
+
+        recalculateBtn.textContent = 'Checklist Updated!';
+        setTimeout(() => {
+          recalculateBtn.textContent = 'Recalculate Remaining Sprints';
+        }, 1400);
+      });
+
+      customLogBtn.addEventListener('click', () => {
+        if (customLogInput.value === '') return;
+        logSprintResult(parseInt(customLogInput.value, 10));
+      });
+
+      customLogInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && customLogInput.value !== '') {
+          e.preventDefault();
+          logSprintResult(parseInt(customLogInput.value, 10));
+        }
+      });
+
+      function switchSubject() {
+        if (state.timer.status === 'running') {
+          const ok = confirm('A timer is currently running. Switch to a new subject?');
+          if (!ok) return;
+        }
+        stopTicking();
+        state.activeSession = null;
+        state.timer = {
+          mode: 'focus',
+          status: 'idle',
+          remainingMs: FOCUS_MS,
+          endTime: null,
+          currentDistractions: 0
+        };
+        subjectInput.value = '';
+        countInput.value = '';
+        saveState();
+        render();
+      }
+
+      newSubjectBtn.addEventListener('click', switchSubject);
+      startNextSubjectBtn.addEventListener('click', switchSubject);
+
+      copyLogBtn.addEventListener('click', copyStudyLog);
+      backupModalBtn.addEventListener('click', openBackupModal);
+      closeBackupModal.addEventListener('click', closeModal);
+      backupModal.addEventListener('click', (e) => {
+        if (e.target === backupModal) closeModal();
+      });
+      exportJsonBtn.addEventListener('click', exportJsonBackup);
+      importJsonInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) importJsonBackup(file);
+      });
+
+      soundToggle.addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        applyPreferences();
+      });
+
+      resetSpeedBtn.addEventListener('click', () => {
+        if (!confirm('Clear your saved rolling reading speed history?')) return;
+        state.speedHistory = { pages: [], topics: [] };
+        if (state.activeSession) {
+          state.activeSession.overrideSpeed = null;
+        }
+        saveState();
+        render();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !backupModal.classList.contains('hidden')) {
+          closeModal();
+          return;
+        }
+        if (e.code !== 'Space') return;
+        if (!backupModal.classList.contains('hidden')) return;
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+        if (!state.activeSession || state.timer.status === 'awaiting_log') return;
+        const data = getSessionBreakdown(state.activeSession);
+        if (data.remaining <= 0) return;
+
+        e.preventDefault();
+        if (state.timer.status === 'running') {
+          pauseTimer();
+        } else {
+          startTimer();
+        }
+      });
+
+      // Initialize on load
+      syncTimerWithClock();
+      if (state.timer.status === 'running') {
+        startTicking();
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
